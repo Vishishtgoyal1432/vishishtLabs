@@ -1,38 +1,74 @@
+
+// import { NextResponse } from "next/server";
+// import connectDB from "@/lib/mongoDB";
+// import Project from "@/models/project";
+
+// // GET: Fetch all projects
+// export async function GET() {
+//   try {
+//     await connectDB();
+
+//     const projects = await Project.find();
+
+//     return NextResponse.json({
+//       success: true,
+//       projects,
+//     });
+//   } catch (error) {
+//     return NextResponse.json(
+//       {
+//         success: false,
+//         message: "Failed to fetch projects",
+//       },
+//       { status: 500 }
+//     );
+//   }
+// }
+
+// // POST: Create a new project
+// export async function POST(request) {
+//   try {
+//     await connectDB();
+
+//     const body = await request.json();
+
+//     const project = await Project.create(body);
+
+//     return NextResponse.json(
+//       {
+//         success: true,
+//         message: "Project created successfully",
+//         project,
+//       },
+//       { status: 201 }
+//     );
+//   } catch (error) {
+//     return NextResponse.json(
+//       {
+//         success: false,
+//         message: "Failed to create project",
+//       },
+//       { status: 500 }
+//     );
+//   }
+// }
+
+
+import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongoDB";
 import Project from "@/models/project";
 
-export async function GET() {
+export async function POST(req) {
   try {
     await connectDB();
 
-    const projects = await Project.find().sort({ order: 1 });
+    const body = await req.json();
 
-    return Response.json({
-      success: true,
-      projects,
-    });
-  } catch (error) {
-    console.error("GET /api/projects error:", error);
+    console.log("POST body:", body);
 
-    return Response.json(
-      {
-        success: false,
-        message: error.message,
-      },
-      { status: 500 }
-    );
-  }
-}
+    const project = await Project.create(body);
 
-export async function POST(request) {
-  try {
-    await connectDB();
-
-    const data = await request.json();
-
-    const project = await Project.create(data);
-
-    return Response.json(
+    return NextResponse.json(
       {
         success: true,
         project,
@@ -40,86 +76,9 @@ export async function POST(request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("POST /api/projects error:", error);
+    console.error("POST PROJECT ERROR:", error);
 
-    return Response.json(
-      {
-        success: false,
-        message: error.message,
-      },
-      { status: 500 }
-    );
-  }
-}
-
-export async function PUT(request) {
-  try {
-    await connectDB();
-
-    const { id, ...updates } = await request.json();
-
-    const project = await Project.findByIdAndUpdate(
-      id,
-      updates,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
-
-    if (!project) {
-      return Response.json(
-        {
-          success: false,
-          message: "Project not found",
-        },
-        { status: 404 }
-      );
-    }
-
-    return Response.json({
-      success: true,
-      project,
-    });
-  } catch (error) {
-    console.error("PUT /api/projects error:", error);
-
-    return Response.json(
-      {
-        success: false,
-        message: error.message,
-      },
-      { status: 500 }
-    );
-  }
-}
-
-export async function DELETE(request) {
-  try {
-    await connectDB();
-
-    const { id } = await request.json();
-
-    const project = await Project.findByIdAndDelete(id);
-
-    if (!project) {
-      return Response.json(
-        {
-          success: false,
-          message: "Project not found",
-        },
-        { status: 404 }
-      );
-    }
-
-    return Response.json({
-      success: true,
-      message: "Project deleted successfully",
-    });
-  } catch (error) {
-    console.error("DELETE /api/projects error:", error);
-
-    return Response.json(
+    return NextResponse.json(
       {
         success: false,
         message: error.message,
