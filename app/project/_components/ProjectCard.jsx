@@ -7,7 +7,7 @@ const techColors = {
   "Next.js": "border-blue-400/50 bg-blue-500/10 text-blue-300",
   React: "border-sky-400/50 bg-sky-500/10 text-sky-300",
   MongoDB: "border-emerald-400/50 bg-emerald-500/10 text-emerald-300",
-  Tailwind: "border-cyan-400/50 bg-cyan-500/10 text-cyan-300",
+ "Tailwind CSS": "border-cyan-400/50 bg-cyan-500/10 text-cyan-300",
   GSAP: "border-lime-400/50 bg-lime-500/10 text-lime-300",
   "Node.js": "border-green-400/50 bg-green-500/10 text-green-300",
   Express: "border-gray-400/50 bg-gray-500/10 text-gray-300",
@@ -73,13 +73,12 @@ export default function ProjectCard({ project, index }) {
 
         <div className="project-tech mt-8 flex flex-wrap gap-2">
 
-          {project.tech.map((tech) => (
+          {project.techStack.map((tech) => (
             <span
               key={tech}
-              className={`tech-pill rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-300 ${
-                techColors[tech] ||
+              className={`tech-pill rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-300 ${techColors[tech] ||
                 "border-border bg-surface-2 text-secondary"
-              }`}
+                }`}
             >
               {tech}
             </span>

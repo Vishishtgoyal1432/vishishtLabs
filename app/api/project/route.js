@@ -87,3 +87,25 @@ export async function POST(req) {
     );
   }
 }
+export async function GET() {
+  try {
+    await connectDB();
+
+    const projects = await Project.find().sort({ order: 1 });
+
+    return NextResponse.json({
+      success: true,
+      projects,
+    });
+  } catch (error) {
+    console.error("GET projects error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to fetch projects",
+      },
+      { status: 500 }
+    );
+  }
+}

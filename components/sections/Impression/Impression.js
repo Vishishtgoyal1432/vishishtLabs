@@ -31,7 +31,7 @@ const Impression = () => {
                         the journey that shaped me, and the person behind it all.
                     </p>
 
-                    <div className="mt-14 grid w-full max-w-7xl grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4">
+                    <div className="mt-14 grid w-full max-w-7xl grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
                         {cards.map((card) => (
                             <ImpressionCard
                                 key={card.title}

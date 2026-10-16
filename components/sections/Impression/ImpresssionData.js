@@ -20,13 +20,13 @@ export const cards = [
     icon: Code2,
     href: "/about",
   },
-  {
-    title: "Journey",
-    description:
-      "Every milestone, challenge and lesson that shaped my growth.",
-    icon: TrendingUp,
-    href: "/journey",
-  },
+  // {
+  //   title: "Journey",
+  //   description:
+  //     "Every milestone, challenge and lesson that shaped my growth.",
+  //   icon: TrendingUp,
+  //   href: "/journey",
+  // },
   {
     title: "About",
     description:
