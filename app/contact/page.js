@@ -34,11 +34,42 @@ const contactLinks = [
 
 export default function Page() {
 
-  const [name, setname] = useState("")
-const [email, setemail] = useState("")
-const [topic, settopic] = useState("")
-const [message, setmessage] = useState("")
-const [isSubmitting, setisSubmitting] = useState("")
+  
+  const [FormData, setFormData] = useState({
+    name : "",
+    email: "" , 
+    about:"",
+    message:"",
+})
+  const [loding, setloding] = useState(false)
+  const [status, setStatus] = useState("");
+
+   // Handle changes in form inputs
+  function handleChange(e) {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  }
+  function handleSubmit(e){
+    e.preventDefault
+    // {console.log= FormData}
+    DataTransf()
+  }
+
+  // sending form data to DB 
+  async function DataTransf(){
+
+    const res = await fetch("/api/contact", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(FormData),
+  });
+  }
 
 
   return (
@@ -145,7 +176,7 @@ const [isSubmitting, setisSubmitting] = useState("")
 
             <form
               className="mt-7 space-y-5"
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={handleSubmit}
             >
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
@@ -159,6 +190,7 @@ const [isSubmitting, setisSubmitting] = useState("")
                     id="name"
                     name="name"
                     type="text"
+                    onChange={handleChange}
                     autoComplete="name"
                     placeholder="John Doe"
                     required
@@ -177,6 +209,7 @@ const [isSubmitting, setisSubmitting] = useState("")
                     id="email"
                     name="email"
                     type="email"
+                    onChange={handleChange}
                     autoComplete="email"
                     placeholder="you@example.com"
                     required
@@ -194,8 +227,9 @@ const [isSubmitting, setisSubmitting] = useState("")
                 </label>
 
                 <select
-                  id="topic"
-                  name="topic"
+                  id="about"
+                  name="about"
+                  onChange={handleChange}
                   defaultValue=""
                   required
                   className="w-full rounded-lg border border-[#242424] bg-[#0A0A0A] px-4 py-3 text-sm text-[#A1A1AA] outline-none transition-colors focus:border-[#3B82F6]"
@@ -222,6 +256,7 @@ const [isSubmitting, setisSubmitting] = useState("")
                 <textarea
                   id="message"
                   name="message"
+                  onChange={handleChange}
                   rows={5}
                   placeholder="Tell me about your idea..."
                   required
@@ -231,6 +266,7 @@ const [isSubmitting, setisSubmitting] = useState("")
 
               <button
                 type="submit"
+               
                 className="group flex w-full items-center justify-center gap-3 rounded-xl border border-[#3B82F6] px-5 py-3.5 font-medium text-[#60A5FA] transition-all duration-300 hover:bg-[#3B82F6] hover:text-white"
               >
                 Send Message
