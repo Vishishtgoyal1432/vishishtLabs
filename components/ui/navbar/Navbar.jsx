@@ -47,6 +47,10 @@ const Navbar = () => {
                         href="/contact">Contact
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#507cda]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li>
+                    <li><Link className="group relative  inline-block text-[15px] font-medium !text-[#d91111] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:!text-white"
+                        href="/dashboard">DashBoard
+                        <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#d91111]  transition-all duration-300 group-hover:scale-100"></span>
+                    </Link></li>
                     
                 </ul>
 

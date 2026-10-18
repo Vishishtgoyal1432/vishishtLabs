@@ -41,8 +41,7 @@ export default function Page() {
     about:"",
     message:"",
 })
-  const [loding, setloding] = useState(false)
-  const [status, setStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
    // Handle changes in form inputs
   function handleChange(e) {
@@ -55,8 +54,20 @@ export default function Page() {
   }
   function handleSubmit(e){
     e.preventDefault
-    // {console.log= FormData}
     DataTransf()
+     if (isSubmitting) return;
+
+  setIsSubmitting(true);
+
+  try {
+    // Keep your existing fetch() request here.
+    // Check the response and handle success/error.
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setIsSubmitting(false);
+  }
+    // {console.log= FormData}
   }
 
   // sending form data to DB 
@@ -192,7 +203,7 @@ export default function Page() {
                     type="text"
                     onChange={handleChange}
                     autoComplete="name"
-                    placeholder="John Doe"
+                    placeholder="Robert Downey Jr"
                     required
                     className="w-full rounded-lg border border-[#242424] bg-[#0A0A0A]/80 px-4 py-3 text-sm outline-none transition-colors placeholder:text-[#71717A] focus:border-[#3B82F6]"
                   />
@@ -273,10 +284,7 @@ export default function Page() {
                 <FiArrowRight className="text-lg transition-transform group-hover:translate-x-1" />
               </button>
 
-              <p className="text-center text-xs leading-5 text-[#71717A]">
-                This form is a UI preview. Message delivery will be
-                connected when we build the backend.
-              </p>
+             
             </form>
           </div>
         </section>
