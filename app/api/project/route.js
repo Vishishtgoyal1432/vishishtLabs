@@ -3,8 +3,18 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongoDB";
 import Project from "@/models/project";
+import {auth} from  "@/auth";
+
+
 
 export async function POST(req) {
+   const session = await auth();
+    if (!session?.user || session.user.role !== "admin") {
+    return NextResponse.json(
+      { success: false, message: "Forbidden" },
+      { status: 403 }
+    );
+  }
   try {
     await connectDB();
 

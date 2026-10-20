@@ -11,7 +11,7 @@ export const cards = [
     description:
       "Real-world applications and case studies that solve meaningful problems.",
     icon: FolderOpen,
-    href: "/projects",
+    href: "/project",
   },
   {
     title: "Skills",

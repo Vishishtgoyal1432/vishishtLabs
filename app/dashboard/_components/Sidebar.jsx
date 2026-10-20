@@ -29,13 +29,13 @@ const navigation = [
 
 export default function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[270px] flex-col border-r border-[#1B2733] bg-[#0A111A] px-5 py-6 md:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[270px] flex-col border-r border-[#1B2733] bg-[#0A111A] px-5 py-6 md:flex mt-25">
       {/* Brand */}
       <Link
         href="/dashboard"
         className="mb-8 px-2"
       >
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+        <h1 className="!text-[40px] font-bold tracking-tight text-white">
           Vishisht<span className="text-blue-500">Labs</span>
         </h1>
 

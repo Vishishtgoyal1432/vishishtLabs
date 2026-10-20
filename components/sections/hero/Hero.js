@@ -31,7 +31,7 @@ const Hero = () => {
 
                     <div>
                         <Link
-                            href="/#projects"
+                            href="/project"
                             className="group mt-5 inline-flex items-center gap-3 rounded-full border border-[#2563EB] bg-[#111113] px-8 py-4 text-base font-medium text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#3B82F6] hover:bg-[#18181B]"
                         >
                             View Projects

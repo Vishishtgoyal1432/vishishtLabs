@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { FaRegUser } from "react-icons/fa6";
 import Image from "next/image";
 const Navbar = () => {
     return (
@@ -27,34 +28,40 @@ const Navbar = () => {
                         href="/about">About
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#507cda]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li>
-                    
+
                     <li><Link className="group relative inline-block  text-[15px] font-medium !text-zinc-400 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:!text-white"
                         href="/project">Projects
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#507cda]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li>
-{/*                     
+                    {/*                     
                     <li><Link className="group relative inline-block  text-[15px] font-medium !text-zinc-400 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:!text-white"
                         href="/#skills">Skills
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#507cda]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li> */}
-                    
+
                     {/* <li><Link className="group relative  inline-block text-[15px] font-medium !text-zinc-400 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:!text-white"
                         href="/#journey">Journey
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#507cda]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li> */}
-                    
+
                     <li><Link className="group relative inline-block  text-[15px] font-medium !text-zinc-400 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:!text-white"
                         href="/contact">Contact
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#507cda]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li>
                     <li><Link className="group relative  inline-block text-[15px] font-medium !text-[#d91111] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:!text-white"
-                        href="/dashboard">DashBoard
+                        href="/redirect">DashBoard
                         <span className="absolute left-1/2 -bottom-3 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-[#d91111]  transition-all duration-300 group-hover:scale-100"></span>
                     </Link></li>
-                    
+
                 </ul>
 
                 <div className="flex items-center gap-2 text-xl">
+                    <Link href="/admin/login">
+                        <FaRegUser size={20} />
+                    </Link>
+                    <div className="font-extralight text-3xl">
+                        |
+                    </div>
                     <Link
                         href="https://github.com/yourusername"
                         target="_blank"
@@ -63,9 +70,9 @@ const Navbar = () => {
                     >
                         <FaGithub size={30} />
                     </Link>
-                        <div className="font-extralight text-3xl">
-                            |
-                        </div>
+                    <div className="font-extralight text-3xl">
+                        |
+                    </div>
 
                     <Link
                         href="https://linkedin.com/in/yourusername"
