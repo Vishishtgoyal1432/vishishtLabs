@@ -1,7 +1,8 @@
-    
+
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import Link from "next/link";
 import {
   Plus,
@@ -14,6 +15,8 @@ import {
   FolderKanban,
   RefreshCw,
 } from "lucide-react";
+
+
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);
@@ -40,6 +43,48 @@ export default function ProjectsPage() {
       setLoading(false);
     }
   }
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+
+  
+async function handleDelete(projectId) {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this project?"
+  );
+
+  if (!confirmed) return;
+
+  setDeletingId(projectId);
+
+  try {
+    const res = await fetch(`/api/project/${projectId}`, {
+      method: "DELETE",
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(
+        data.message || "Failed to delete project."
+      );
+    }
+
+    // Remove the deleted project from the UI.
+    setProjects((previous) =>
+      previous.filter(
+        (project) => project._id !== projectId
+      )
+    );
+
+    toast.success("Project deleted successfully! 🗑️");
+  } catch (error) {
+    toast.error(error.message || "Failed to delete project.");
+  } finally {
+    setDeletingId(null);
+  }
+}
+
+
 
   useEffect(() => {
     fetchProjects();
@@ -250,12 +295,11 @@ export default function ProjectsPage() {
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-3">
                         <Link
-                          href={`/dashboard/projects/${project._id}/edit`}
-                          title="Edit project"
-                          aria-label={`Edit ${project.title}`}
-                          className="text-slate-400 transition hover:text-sky-400"
+                          href={`/dashboard/Projects/${project._id}/edit`}
+                          className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-4 py-2 text-sm text-white transition hover:bg-white/10"
                         >
-                          <Pencil size={17} />
+                          <Pencil size={16} />
+                          Edit Project
                         </Link>
 
                         {project.live && (
@@ -272,14 +316,21 @@ export default function ProjectsPage() {
 
                         <button
                           type="button"
-                          title="Delete project"
-                          aria-label={`Delete ${project.title}`}
-                          onClick={() =>
-                            alert("We'll connect project deletion next.")
-                          }
-                          className="text-slate-400 transition hover:text-red-400"
+                          onClick={() => handleDelete(project._id)}
+                          disabled={deletingId === project._id}
+                          className="inline-flex items-center gap-2 rounded-lg border border-red-900/60 px-4 py-2 text-sm text-red-400 transition hover:bg-red-950/40 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <Trash2 size={17} />
+                          {deletingId === project._id ? (
+                            <>
+                              <LoaderCircle size={16} className="animate-spin" />
+                              Deleting...
+                            </>
+                          ) : (
+                            <>
+                              <Trash2 size={16} />
+                              Delete
+                            </>
+                          )}
                         </button>
                       </div>
                     </td>

@@ -1,9 +1,9 @@
 
 "use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { upload } from "@imagekit/next";
 import {
     ArrowLeft,
     Plus,
@@ -30,6 +30,23 @@ export default function NewProjectPage() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [imagePreview, setImagePreview] = useState("");
+    const [uploadProgress, setUploadProgress] = useState(0);
+
+
+    useEffect(() => {
+        if (!selectedImage) {
+            setImagePreview("");
+            return;
+        }
+
+        const previewUrl = URL.createObjectURL(selectedImage);
+        setImagePreview(previewUrl);
+
+        return () => URL.revokeObjectURL(previewUrl);
+    }, [selectedImage]);
+
     function handleChange(event) {
         const { name, value, type, checked } = event.target;
 
@@ -54,10 +71,53 @@ export default function NewProjectPage() {
         setLoading(true);
         setError("");
         setSuccess("");
+        setUploadProgress(0);
 
         try {
+            if (!selectedImage) {
+                throw new Error("Please select a project image.");
+            }
+
+            // 1. Request temporary upload credentials
+            const authResponse = await fetch("/api/upload-auth");
+
+            const authData = await authResponse.json();
+
+            if (!authResponse.ok) {
+                throw new Error(
+                    authData.message || "Upload authorization failed."
+                );
+            }
+
+            // 2. Upload the image directly to ImageKit
+            const uploadedImage = await upload({
+                file: selectedImage,
+                fileName: selectedImage.name,
+                folder: "/vishishtlabs/projects",
+                useUniqueFileName: true,
+                token: authData.token,
+                expire: authData.expire,
+                signature: authData.signature,
+                publicKey: authData.publicKey,
+
+                onProgress: (event) => {
+                    if (event.total > 0) {
+                        setUploadProgress(
+                            Math.round((event.loaded / event.total) * 100)
+                        );
+                    }
+                },
+            });
+
+            if (!uploadedImage.url) {
+                throw new Error("ImageKit did not return an image URL.");
+            }
+
+            // 3. Build your existing project payload
             const payload = {
                 ...form,
+                year: Number(form.year),
+                image: uploadedImage.url,
                 techStack: form.techStack
                     .split(",")
                     .map((tech) => tech.trim())
@@ -66,16 +126,7 @@ export default function NewProjectPage() {
                 live: form.live.trim(),
             };
 
-            //   const response = await fetch("/api/projects", {
-            //     method: "POST",
-            //     headers: {
-            //       "Content-Type": "application/json",
-            //     },
-            //     body: JSON.stringify(payload),
-            //   });
-
-            //   const data = await response.json();
-
+            // 4. Save project data in MongoDB through your existing API
             const response = await fetch("/api/project", {
                 method: "POST",
                 headers: {
@@ -84,29 +135,7 @@ export default function NewProjectPage() {
                 body: JSON.stringify(payload),
             });
 
-            const raw = await response.text();
-
-            console.log("API status:", response.status);
-            console.log("API response:", raw);
-
-            let data;
-
-            try {
-                data = JSON.parse(raw);
-            } catch {
-                throw new Error(
-                    `API returned HTML instead of JSON (HTTP ${response.status}). Check the browser console.`
-                );
-            }
-
-            if (!response.ok || data.success === false) {
-                throw new Error(data.message || "Failed to create project.");
-            }
-
-            setSuccess("Project created successfully!");
-            router.push("/dashboard/projects");
-            router.refresh();
-
+            const data = await response.json();
 
             if (!response.ok || data.success === false) {
                 throw new Error(
@@ -115,8 +144,7 @@ export default function NewProjectPage() {
             }
 
             setSuccess("Project created successfully!");
-
-            router.push("/dashboard/projects");
+            router.push("/dashboard/Projects");
             router.refresh();
         } catch (err) {
             setError(err.message || "Something went wrong.");
@@ -279,17 +307,55 @@ export default function NewProjectPage() {
                     <div className="mt-5 space-y-5">
                         <div>
                             <label className={labelClass} htmlFor="image">
-                                Project Image Path *
+                                Project Image *
                             </label>
+
                             <input
                                 id="image"
-                                name="image"
-                                value={form.image}
-                                onChange={handleChange}
-                                placeholder="/projects/getmeavape.png"
-                                className={inputClass}
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+
+                                    if (!file) return;
+
+                                    if (file.size > 5 * 1024 * 1024) {
+                                        setError("Image must be 5 MB or smaller.");
+                                        event.target.value = "";
+                                        setSelectedImage(null);
+                                        return;
+                                    }
+
+                                    setError("");
+                                    setSelectedImage(file);
+                                }}
+                                className={`${inputClass} file:mr-4 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-2`}
                                 required
                             />
+
+                            <p className="mt-2 text-xs text-slate-500">
+                                PNG, JPG, or WebP. Maximum size: 5 MB.
+                            </p>
+
+                            {imagePreview && (
+                                <div className="mt-4">
+                                    <p className="mb-2 text-sm text-slate-400">
+                                        Image preview
+                                    </p>
+
+                                    <img
+                                        src={imagePreview}
+                                        alt="Selected project preview"
+                                        className="h-48 w-full rounded-lg border border-[#263342] object-cover"
+                                    />
+                                </div>
+                            )}
+
+                            {uploadProgress > 0 && uploadProgress < 100 && (
+                                <p className="mt-2 text-sm text-blue-400">
+                                    Uploading: {uploadProgress}%
+                                </p>
+                            )}
                         </div>
 
                         <div>
