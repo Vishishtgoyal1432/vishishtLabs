@@ -161,7 +161,7 @@ export default function NewProjectPage() {
     return (
         <main className="min-h-screen bg-[#070C11] p-5 text-white sm:p-8 md:ml-[270px]">
             <Link
-                href="/dashboard/projects"
+                href="/dashboard/Projects"
                 className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
             >
                 <ArrowLeft size={17} />

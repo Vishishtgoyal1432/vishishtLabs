@@ -1,13 +1,16 @@
-    import { Sparkles } from "lucide-react";
+"use client"
+import { useState } from "react";
+import { Sparkles, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { stackData } from "./stackData";
-import { ArrowUpRight } from "lucide-react";
+
 export default function About() {
+    const [showNext, setShowNext] = useState(false);
     return (
-        <>
+        <div className="w-full min-w-0 overflow-x-clip">
             {/* ================= HERO ================= */}
 
-            <section className="mx-auto flex max-w-7xl flex-col items-center px-6 pt-32">
+            <section className="mx-auto flex w-full max-w-7xl min-w-0 flex-col items-center px-4 pt-24 sm:px-6 sm:pt-32">
                 {/* Badge */}
                 <div className="mb-5 flex items-center gap-3 rounded-full border border-white/10 bg-[#111113] px-5 py-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#3B82F6]" />
@@ -45,7 +48,7 @@ export default function About() {
                 </div>
             </section>
             {/* ================= WHO I AM ================= */}
-            <section className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-28 lg:grid-cols-2">
+            <section className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 items-center gap-12 px-4 py-16 sm:gap-20 sm:px-6 sm:py-20 lg:grid-cols-2 lg:py-28">
                 {/* Left */}
                 <div className="relative">
                     <div className="overflow-hidden rounded-[32px] border border-white/10 bg-[#111111]">
@@ -70,7 +73,7 @@ export default function About() {
                         </p>
                     </div>
                     {/* Heading */}
-                    <h2 className="text-5xl font-semibold leading-tight">
+                    <h2 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
                         A developer with curiosity
                         <br />
                         and a <span className="text-[#3B82F6]">builder's mindset.</span>
@@ -101,7 +104,7 @@ export default function About() {
 
             {/* ================= ENGINEERING STACK ================= */}
 
-            <section className="mx-auto max-w-7xl px-6 pt-28 pb-10">
+            <section className="mx-auto w-full max-w-7xl min-w-0 px-4 pt-12 pb-2 sm:px-6 sm:pt-28 sm:pb-6">
 
                 {/* Badge */}
                 <div className="mb-5 flex justify-center">
@@ -114,7 +117,7 @@ export default function About() {
                 </div>
 
                 {/* Heading */}
-                <h2 className="text-center text-5xl font-semibold leading-tight lg:text-6xl">
+                <h2 className="text-center text-3xl font-semibold leading-tight sm:text-4xl lg:text-6xl">
                     From the first line of code
                     <br />
                     to <span className="text-[#3B82F6]">cloud deployment.</span>
@@ -126,7 +129,7 @@ export default function About() {
                     scalable applications. These are the technologies that power my workflow.
                 </p>
 
-                <div className="mt-20 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+                <div className="mt-12 grid grid-cols-2 items-stretch gap-4 sm:mt-16 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
                     {stackData.map((tech) => {
                         const Icon = tech.icon;
 
@@ -146,33 +149,52 @@ export default function About() {
                         );
                     })}
                     {/* Special Card */}
-                    <div className="group relative overflow-hidden rounded-3xl border border-dashed border-white/20 bg-[#111111]  p-5 transition-all duration-500 hover:border-[#3B82F6]/50 hover:shadow-[0_0_40px_rgba(59,130,246,.15)]">
 
+                    {/* Special Card */}
+                    <div
+                        className="group relative min-h-40 overflow-hidden rounded-3xl border border-dashed border-white/20 bg-[#111111] p-5 transition-all duration-500 hover:border-[#3B82F6]/50 hover:shadow-[0_0_40px_rgba(59,130,246,.15)]"
+                        onClick={() => setShowNext((prev) => !prev)}
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={showNext}
+                        aria-label={showNext ? "Show What's Next" : "Show Next Journey"}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                setShowNext((prev) => !prev);
+                            }
+                        }}
+                    >
                         {/* Front Face */}
-                        <div className="transition-all duration-500 group-hover:-translate-y-6 group-hover:opacity-0">
+                        <div
+                            className={`flex min-h-32 flex-col items-center justify-center transition-all duration-500 sm:group-hover:-translate-y-6 sm:group-hover:opacity-0 ${showNext
+                                    ? "-translate-y-6 opacity-0"
+                                    : "translate-y-0 opacity-100"
+                                }`}
+                        >
+                            <span className="text-6xl font-light text-zinc-500">
+                                ✦
+                            </span>
 
-                            <div className="flex h-full flex-col items-center justify-center">
+                            <h3 className="mt-5 text-lg font-semibold">
+                                What's Next?
+                            </h3>
 
-                                <span className="text-6xl font-light text-zinc-500">
-                                    ✦
-                                </span>
-
-                                <h3 className="mt-5 text-lg font-semibold">
-                                    What's Next?
-                                </h3>
-
-                            </div>
-
+                            <p className="mt-1 text-xs text-zinc-500 sm:hidden">
+                                Tap to explore
+                            </p>
                         </div>
 
                         {/* Hidden Face */}
-                        <div className="absolute inset-0 flex translate-y-6 flex-col items-center justify-center px-6 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                        <div
+                            className={`absolute inset-0 flex flex-col items-center justify-center px-3 transition-all duration-500 sm:translate-y-6 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 ${showNext
+                                    ? "translate-y-0 opacity-100"
+                                    : "pointer-events-none translate-y-6 opacity-0"
+                                }`}
+                        >
+                            <ArrowUpRight className="h-10 w-10 text-[#3B82F6]" />
 
-                            <span className="text-1xl">
-                                <ArrowUpRight className="h-10 w-10 text-[#3B82F6]" />
-                            </span>
-
-                            <h3 className="text-l font-semibold">
+                            <h3 className="text-lg font-semibold">
                                 Next Journey
                             </h3>
 
@@ -184,23 +206,37 @@ export default function About() {
                                 Kubernetes
                             </p>
 
+                            <p className="mt-1 text-xs text-zinc-500 sm:hidden">
+                                Tap to go back
+                            </p>
                         </div>
-
                     </div>
+
                 </div>
 
             </section>
-            <div className="mx-auto mt-5 mb-10 max-w-4xl text-center">
-                <div className="mx-auto mb-8 h-px w-32 bg-gradient-to-r from-transparent via-[#3B82F6]/40 to-transparent" />
 
-                <blockquote className="text-2xl font-medium leading-relaxed text-zinc-200 italic lg:text-3xl">
-                    “I'd rather understand the entire journey of software than master just one stop along the way.”
-                </blockquote>
 
-                <p className="mt-6 text-sm uppercase tracking-[0.2em] text-zinc-500">
-                    — Vishisht Goyal
-                </p>
-            </div>
-        </>
+            {/* ================= CLOSING QUOTE ================= */}
+
+            <section
+                id="closing-quote"
+                className="relative z-10 mx-auto mt-6 mb-10 w-full max-w-7xl px-4 sm:mt-10 sm:mb-16 sm:px-6"
+            >
+                <div className="mx-auto max-w-4xl text-center">
+                    <div className="mx-auto mb-6 h-px w-20 bg-gradient-to-r from-transparent via-[#3B82F6]/50 to-transparent sm:mb-8 sm:w-32" />
+
+                    <blockquote className="text-lg font-medium italic leading-relaxed text-zinc-200 sm:text-2xl lg:text-3xl">
+                        “I'd rather understand the entire journey of software than master just one stop along the way.”
+                    </blockquote>
+
+                    <p className="mt-5 text-xs uppercase tracking-[0.15em] text-zinc-500 sm:mt-6 sm:text-sm sm:tracking-[0.2em]">
+                        — Vishisht Goyal
+                    </p>
+                </div>
+            </section>
+
+
+        </div>
     );
 }
