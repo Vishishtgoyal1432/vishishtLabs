@@ -12,13 +12,24 @@ import {
   ImagePlus,
   X,
 } from "lucide-react";
+const techOptions = [
+  "HTML", "CSS", "JavaScript", "TypeScript",
+  "React", "Next.js", "Node.js", "Express.js",
+  "Tailwind CSS", "Bootstrap", "Python", "Java",
+  "MongoDB", "MySQL", "PostgreSQL", "Redis",
+  "Mongoose", "Prisma", "NextAuth.js", "JWT",
+  "REST API", "Docker", "Kubernetes", "AWS",
+  "Azure", "Google Cloud", "Linux", "Git",
+  "GitHub Actions", "Nginx", "Vercel", "Netlify",
+  "Razorpay", "GSAP", "Framer Motion", "Terraform",
+];
 
 const initialForm = {
   title: "",
   slug: "",
   description: "",
   category: "Full Stack",
-  techStack: "",
+  techStack: [],
   image: "",
   github: "",
   live: "",
@@ -26,12 +37,15 @@ const initialForm = {
   year: new Date().getFullYear(),
 };
 
+
 const inputClass =
   "w-full rounded-xl border border-[#292929] bg-[#111] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500";
 
 export default function EditProjectPage() {
   const { id } = useParams();
   const router = useRouter();
+  const [customTech, setCustomTech] = useState("");
+  const [selectedTechOption, setSelectedTechOption] = useState("");
 
   const [form, setForm] = useState(initialForm);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -42,6 +56,39 @@ export default function EditProjectPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+
+  function addTech(technology) {
+    const tech = technology.trim();
+    if (!tech) return;
+
+    setForm((previous) => {
+      if (
+        previous.techStack.some(
+          (item) => item.toLowerCase() === tech.toLowerCase()
+        )
+      ) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        techStack: [...previous.techStack, tech],
+      };
+    });
+
+    setCustomTech("");
+    setSelectedTechOption("");
+  }
+
+  function removeTech(technology) {
+    setForm((previous) => ({
+      ...previous,
+      techStack: previous.techStack.filter(
+        (item) => item !== technology
+      ),
+    }));
+  }
 
   // 1. Fetch the existing project and populate the form.
   useEffect(() => {
@@ -77,8 +124,13 @@ export default function EditProjectPage() {
           description: project.description ?? "",
           category: project.category ?? "Full Stack",
           techStack: Array.isArray(project.techStack)
-            ? project.techStack.join(", ")
-            : project.techStack ?? "",
+            ? project.techStack
+            : typeof project.techStack === "string"
+              ? project.techStack
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean)
+              : [],
           image: project.image ?? "",
           github: project.github ?? "",
           live: project.live ?? "",
@@ -208,10 +260,7 @@ export default function EditProjectPage() {
         slug: form.slug.trim(),
         description: form.description.trim(),
         category: form.category,
-        techStack: form.techStack
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean),
+        techStack: form.techStack,
         image: imageUrl,
         github: form.github.trim(),
         live: form.live.trim(),
@@ -360,16 +409,75 @@ export default function EditProjectPage() {
             />
           </Field>
 
-          <Field label="Tech Stack">
-            <input
+          <Field label="Tech Stack *">
+            <select
+              value={selectedTechOption}
+              onChange={(event) => addTech(event.target.value)}
               className={inputClass}
-              name="techStack"
-              value={form.techStack}
-              onChange={handleChange}
-              placeholder="Next.js, MongoDB, Tailwind"
-            />
+            >
+              <option value="">Select a technology...</option>
+
+              {techOptions
+                .filter(
+                  (tech) =>
+                    !form.techStack.some(
+                      (item) => item.toLowerCase() === tech.toLowerCase()
+                    )
+                )
+                .map((tech) => (
+                  <option key={tech} value={tech}>
+                    {tech}
+                  </option>
+                ))}
+            </select>
+
+            <div className="mt-3 flex gap-2">
+              <input
+                type="text"
+                value={customTech}
+                onChange={(event) => setCustomTech(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addTech(customTech);
+                  }
+                }}
+                placeholder="Add custom technology..."
+                className={inputClass}
+              />
+
+              <button
+                type="button"
+                onClick={() => addTech(customTech)}
+                disabled={!customTech.trim()}
+                className="rounded-xl border border-[#292929] px-4 text-sm hover:bg-white/5 disabled:opacity-40"
+              >
+                Add
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {form.techStack.map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300"
+                >
+                  {tech}
+
+                  <button
+                    type="button"
+                    onClick={() => removeTech(tech)}
+                    aria-label={`Remove ${tech}`}
+                    className="hover:text-white"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+
             <p className="mt-2 text-xs text-zinc-500">
-              Separate technologies with commas.
+              Select predefined technologies or add your own.
             </p>
           </Field>
 
@@ -486,22 +594,28 @@ export default function EditProjectPage() {
             </Link>
 
             <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? (
-                <>
-                  <LoaderCircle size={17} className="animate-spin" />
-                  Saving changes...
-                </>
-              ) : (
-                <>
-                  <Save size={17} />
-                  Save Changes
-                </>
-              )}
-            </button>
+  type="submit"
+  disabled={saving}
+  className="group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-sky-400 hover:to-blue-500 hover:shadow-xl hover:shadow-blue-500/30 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 disabled:shadow-none"
+>
+  {saving ? (
+    <>
+      <LoaderCircle size={18} className="animate-spin" />
+      <span>Saving changes...</span>
+    </>
+  ) : (
+    <>
+      <Save
+        size={18}
+        className="transition-transform duration-300 group-hover:scale-110"
+      />
+      <span>Save Changes</span>
+      <span className="ml-1 text-white/70 transition-transform duration-300 group-hover:translate-x-1">
+        →
+      </span>
+    </>
+  )}
+</button>
           </div>
         </form>
       </div>

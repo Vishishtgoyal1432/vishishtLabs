@@ -249,14 +249,14 @@ export default function RecentProjects() {
 
                     <td className="px-3 py-3">
                       <div className="flex items-center justify-center gap-3">
-                     <Link
-  href={`/dashboard/Projects/${project._id}/edit`}
-  title={`Edit ${project.title}`}
-  aria-label={`Edit ${project.title}`}
-  className="text-slate-300 transition hover:text-sky-400"
->
-  <Pencil size={16} />
-</Link>
+                        <Link
+                          href={`/dashboard/Projects/${project._id}/edit`}
+                          title={`Edit ${project.title}`}
+                          aria-label={`Edit ${project.title}`}
+                          className="text-slate-300 transition hover:text-sky-400"
+                        >
+                          <Pencil size={16} />
+                        </Link>
 
                         <Link
                           href={`/project/${encodeURIComponent(project.slug || "")}`}

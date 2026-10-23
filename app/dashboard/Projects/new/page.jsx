@@ -15,12 +15,50 @@ const initialForm = {
     slug: "",
     description: "",
     category: "Full Stack",
-    techStack: "",
+    techStack: [],
     image: "",
     github: "",
     live: "",
     featured: false,
 };
+const techOptions = [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "Express.js",
+    "Tailwind CSS",
+    "Bootstrap",
+    "Python",
+    "Java",
+    "C++",
+    "MongoDB",
+    "MySQL",
+    "PostgreSQL",
+    "Redis",
+    "Mongoose",
+    "Prisma",
+    "NextAuth.js",
+    "JWT",
+    "REST API",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "Azure",
+    "Google Cloud",
+    "Linux",
+    "Git",
+    "GitHub Actions",
+    "Nginx",
+    "Vercel",
+    "Netlify",
+    "Razorpay",
+    "GSAP",
+    "Framer Motion",
+];
 
 export default function NewProjectPage() {
     const router = useRouter();
@@ -29,6 +67,8 @@ export default function NewProjectPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [customTech, setCustomTech] = useState("");
+    const [selectedTechOption, setSelectedTechOption] = useState("");
 
     const [selectedImage, setSelectedImage] = useState(null);
     const [imagePreview, setImagePreview] = useState("");
@@ -65,6 +105,38 @@ export default function NewProjectPage() {
         }));
     }
 
+    function addTech(technology) {
+        const tech = technology.trim();
+
+        if (!tech) return;
+
+        setForm((current) => {
+            const exists = current.techStack.some(
+                (item) => item.toLowerCase() === tech.toLowerCase()
+            );
+
+            if (exists) return current;
+
+            return {
+                ...current,
+                techStack: [...current.techStack, tech],
+            };
+        });
+
+        setCustomTech("");
+        setSelectedTechOption("");
+    }
+
+    function removeTech(technology) {
+        setForm((current) => ({
+            ...current,
+            techStack: current.techStack.filter(
+                (item) => item !== technology
+            ),
+        }));
+    }
+
+
     async function handleSubmit(event) {
         event.preventDefault();
 
@@ -72,6 +144,11 @@ export default function NewProjectPage() {
         setError("");
         setSuccess("");
         setUploadProgress(0);
+        if (form.techStack.length === 0) {
+            setError("Please select at least one technology.");
+            setLoading(false);
+            return;
+        }
 
         try {
             if (!selectedImage) {
@@ -118,10 +195,7 @@ export default function NewProjectPage() {
                 ...form,
                 year: Number(form.year),
                 image: uploadedImage.url,
-                techStack: form.techStack
-                    .split(",")
-                    .map((tech) => tech.trim())
-                    .filter(Boolean),
+                techStack: form.techStack,
                 github: form.github.trim(),
                 live: form.live.trim(),
             };
@@ -276,23 +350,88 @@ export default function NewProjectPage() {
                         </div>
 
 
-                        <div>
+
+                        <div className="sm:col-span-2">
                             <label className={labelClass} htmlFor="techStack">
                                 Tech Stack *
                             </label>
-                            <input
+
+                            {/* Select a predefined technology */}
+                            <select
                                 id="techStack"
-                                name="techStack"
-                                value={form.techStack}
-                                onChange={handleChange}
-                                placeholder="Next.js, MongoDB, Razorpay"
+                                value={selectedTechOption}
+                                onChange={(event) => addTech(event.target.value)}
                                 className={inputClass}
-                                required
-                            />
+                            >
+                                <option value="">Select a technology to add...</option>
+
+                                {techOptions
+                                    .filter(
+                                        (tech) =>
+                                            !form.techStack.some(
+                                                (selected) =>
+                                                    selected.toLowerCase() === tech.toLowerCase()
+                                            )
+                                    )
+                                    .map((tech) => (
+                                        <option key={tech} value={tech}>
+                                            {tech}
+                                        </option>
+                                    ))}
+                            </select>
+
+                            {/* Add a custom technology */}
+                            <div className="mt-3 flex gap-2">
+                                <input
+                                    type="text"
+                                    value={customTech}
+                                    onChange={(event) => setCustomTech(event.target.value)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Enter") {
+                                            event.preventDefault();
+                                            addTech(customTech);
+                                        }
+                                    }}
+                                    placeholder="Or type your own, e.g. Terraform"
+                                    className={inputClass}
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => addTech(customTech)}
+                                    disabled={!customTech.trim()}
+                                    className="shrink-0 rounded-lg border border-[#263342] px-4 text-sm text-white transition hover:bg-white/5 disabled:opacity-40"
+                                >
+                                    Add
+                                </button>
+                            </div>
+
+                            {/* Selected technology chips */}
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {form.techStack.map((tech) => (
+                                    <span
+                                        key={tech}
+                                        className="inline-flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300"
+                                    >
+                                        {tech}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => removeTech(tech)}
+                                            aria-label={`Remove ${tech}`}
+                                            className="text-blue-300 transition hover:text-white"
+                                        >
+                                            ×
+                                        </button>
+                                    </span>
+                                ))}
+                            </div>
+
                             <p className="mt-2 text-xs text-slate-500">
-                                Separate technologies with commas.
+                                Select technologies or add your own. You can choose multiple.
                             </p>
                         </div>
+
                     </div>
                 </section>
 

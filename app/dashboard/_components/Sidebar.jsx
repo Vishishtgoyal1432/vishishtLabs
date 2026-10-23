@@ -9,32 +9,55 @@ import {
   Mail,
   BookOpen,
 } from "lucide-react";
-
-const navigation = [
-  { name: "Overview", href: "/dashboard", icon: House },
-  { name: "Projects", href: "/dashboard/Projects", icon: Box },
-  { name: "Skills", href: "/dashboard/skills", icon: Layers },
-  {
-    name: "Contact Messages",
-    href: "/dashboard/messages",
-    icon: Mail,
-    badge: 3,
-  },
-  {
-    name: "Cheat Sheets",
-    href: "/dashboard/cheat-sheets",
-    icon: BookOpen,
-  },
-];
+import { useEffect, useState } from "react";
 
 export default function Sidebar() {
+  const [messageCount, setMessageCount] = useState(0);
+
+  useEffect(() => {
+    async function fetchMessageCount() {
+      try {
+        const response = await fetch("/api/contact/count", {
+          cache: "no-store",
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setMessageCount(data.count);
+        }
+      } catch (error) {
+        console.error(
+          "Failed to fetch message count:",
+          error
+        );
+      }
+    }
+
+    fetchMessageCount();
+  }, []);
+
+  const navigation = [
+    { name: "Overview", href: "/dashboard", icon: House },
+    { name: "Projects", href: "/dashboard/Projects", icon: Box },
+    { name: "Skills", href: "/dashboard/skills", icon: Layers },
+    {
+      name: "Contact Messages",
+      href: "/dashboard/messages",
+      icon: Mail,
+      badge: messageCount,
+    },
+    {
+      name: "Cheat Sheets",
+      href: "/dashboard/cheat-sheets",
+      icon: BookOpen,
+    },
+  ];
+
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[270px] flex-col border-r border-[#1B2733] bg-[#0A111A] px-5 py-6 md:flex mt-25">
+    <aside className="fixed inset-y-0 left-0 z-40 mt-25 hidden w-[270px] flex-col border-r border-[#1B2733] bg-[#0A111A] px-5 py-6 md:flex">
       {/* Brand */}
-      <Link
-        href="/dashboard"
-        className="mb-8 px-2"
-      >
+      <Link href="/dashboard" className="mb-8 px-2">
         <h1 className="!text-[40px] font-bold tracking-tight text-white">
           Vishisht<span className="text-blue-500">Labs</span>
         </h1>
@@ -66,7 +89,7 @@ export default function Sidebar() {
                 {item.name}
               </span>
 
-              {item.badge && (
+              {item.badge > 0 && (
                 <span className="rounded-full bg-slate-800 px-2 py-1 text-xs text-white">
                   {item.badge}
                 </span>
@@ -81,6 +104,7 @@ export default function Sidebar() {
         <p className="text-sm leading-6 text-slate-300">
           “Build. Learn. Ship. Repeat.”
         </p>
+
         <p className="mt-2 text-xs text-slate-500">
           — Vishisht Goyal
         </p>
